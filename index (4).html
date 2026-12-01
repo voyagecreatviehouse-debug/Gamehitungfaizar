@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Anak untuk Faizar</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#d9f1ff; --card:#ffffff; --ink:#2b2a4c; --muted:#5d6b8a;
+  --sun:#ffc93c; --leaf:#3dbb6d; --leaf-d:#238a4c; --berry:#ff6b8b; --sky:#4aa8ff; --sky-d:#2f7fd1;
+  --line:#c3e3f7; --shadow:rgba(43,42,76,.18);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15223f; --card:#22325c; --ink:#f4f6ff; --muted:#b4c0e4; --line:#38497a; --shadow:rgba(0,0,0,.45);
+    --leaf-d:#2a9a58; --sky-d:#3a86d6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15223f; --card:#22325c; --ink:#f4f6ff; --muted:#b4c0e4; --line:#38497a; --shadow:rgba(0,0,0,.45);
+  --leaf-d:#2a9a58; --sky-d:#3a86d6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Fredoka","Baloo 2","Comic Sans MS","Trebuchet MS",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+#app{max-width:720px;margin:0 auto;padding:16px;min-height:100vh;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;align-items:center;gap:16px}
+.screen.on{display:flex}
+h1{font-size:clamp(2.2rem,9vw,3.4rem);margin:8px 0 0;text-align:center;line-height:1.05;font-weight:700}
+.sub{color:var(--muted);font-size:1.15rem;text-align:center;margin:0}
+.hero{font-size:5rem;display:flex;gap:6px;margin-top:8px}
+.hero span{display:inline-block;animation:hop 1.6s ease-in-out infinite}
+.hero span:nth-child(2){animation-delay:.25s}.hero span:nth-child(3){animation-delay:.5s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px) rotate(-6deg)}}
+.big{width:100%;max-width:420px;padding:18px 22px;border-radius:28px;font-size:1.5rem;font-weight:600;color:#fff;box-shadow:0 6px 0 var(--shadow);transition:transform .1s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+.big small{display:block;font-size:1rem;font-weight:400;opacity:.92}
+.b1{background:var(--leaf)}.b2{background:var(--sky)}.b3{background:var(--berry)}
+.top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{background:var(--card);border-radius:999px;padding:8px 16px;font-size:1.2rem;font-weight:600;box-shadow:0 3px 0 var(--shadow)}
+.round{width:46px;height:46px;border-radius:50%;background:var(--card);font-size:1.4rem;box-shadow:0 3px 0 var(--shadow)}
+.bar{width:100%;height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:99px;transition:width .4s}
+.q{background:var(--card);border-radius:28px;padding:14px 18px;width:100%;display:flex;align-items:center;gap:12px;box-shadow:0 5px 0 var(--shadow)}
+.q p{margin:0;flex:1;font-size:clamp(1.4rem,6vw,2rem);font-weight:600;line-height:1.2}
+.field{background:var(--card);border-radius:28px;padding:14px;width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:center;min-height:200px;box-shadow:0 5px 0 var(--shadow)}
+.an{font-size:clamp(2.6rem,12vw,4rem);background:none;border-radius:20px;padding:4px 6px;position:relative;line-height:1.1;touch-action:manipulation}
+.an.static{cursor:default}
+.an.picked{background:color-mix(in srgb,var(--leaf) 30%,transparent);transform:scale(1.08)}
+.an .n{position:absolute;right:-2px;top:-4px;background:var(--leaf);color:#fff;font-size:1rem;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%}
+.opt{background:var(--sky);color:#fff;border-radius:24px;font-size:2.6rem;font-weight:700;padding:14px 0;box-shadow:0 6px 0 var(--sky-d);transition:transform .1s}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sky-d)}
+.opt.right{background:var(--leaf);box-shadow:0 6px 0 var(--leaf-d)}
+.opt.wrong{background:#9aa6c4;box-shadow:0 6px 0 #7b88a8}
+.msg{min-height:2.2em;font-size:1.4rem;font-weight:600;text-align:center;margin:0}
+.stars{font-size:3.4rem;letter-spacing:6px}
+.card{background:var(--card);border-radius:28px;padding:22px;width:100%;text-align:center;box-shadow:0 5px 0 var(--shadow)}
+.confetti{position:fixed;top:-30px;font-size:2rem;pointer-events:none;animation:fall 2.2s linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="screen on" id="home">
+  <div class="hero" aria-hidden="true"><span>🐘</span><span>🦒</span><span>🐵</span></div>
+  <h1>Game Anak untuk Faizar</h1>
+  <p class="sub">Ayo belajar berhitung bersama hewan lucu!</p>
+  <button class="big b1" data-lv="5">🌱 Mudah<small>Angka 1 sampai 5</small></button>
+  <button class="big b2" data-lv="8">🌼 Sedang<small>Angka 1 sampai 8</small></button>
+  <button class="big b3" data-lv="10">🌟 Sulit<small>Angka 1 sampai 10</small></button>
+</section>
+
+<section class="screen" id="play">
+  <div class="top">
+    <button class="round" id="back" aria-label="Kembali ke menu">🏠</button>
+    <div class="pill" id="prog">1 / 10</div>
+    <div class="pill" id="score">⭐ 0</div>
+  </div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="q">
+    <p id="qtext"></p>
+    <button class="round" id="say" aria-label="Bacakan soal">🔊</button>
+  </div>
+  <div class="field" id="field"></div>
+  <div class="opts" id="opts"></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</section>
+
+<section class="screen" id="end">
+  <h1 id="endTitle">Hebat!</h1>
+  <div class="card">
+    <div class="stars" id="endStars"></div>
+    <p class="sub" id="endText" style="margin-top:10px;font-size:1.4rem"></p>
+  </div>
+  <button class="big b1" id="again">🔁 Main lagi</button>
+  <button class="big b2" id="menu">🏠 Menu utama</button>
+</section>
+
+</div>
+<script>
+var ANIMALS=[
+ {e:"🐶",n:"anjing"},{e:"🐱",n:"kucing"},{e:"🐰",n:"kelinci"},{e:"🐸",n:"katak"},
+ {e:"🐮",n:"sapi"},{e:"🐷",n:"babi"},{e:"🐔",n:"ayam"},{e:"🐵",n:"monyet"},
+ {e:"🐘",n:"gajah"},{e:"🦆",n:"bebek"},{e:"🐟",n:"ikan"},{e:"🐢",n:"kura-kura"},
+ {e:"🦁",n:"singa"},{e:"🐼",n:"panda"},{e:"🐭",n:"tikus"},{e:"🐴",n:"kuda"}
+];
+var WORDS=["nol","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh"];
+var PRAISE=["Pintar sekali!","Hebat!","Benar!","Keren!","Wow, tepat!","Kamu jago!"];
+var TRY=["Coba lagi ya!","Hampir benar, hitung pelan-pelan.","Ayo hitung lagi!"];
+var TOTAL=10, max=5, idx=0, score=0, cur=null, locked=false, wrongTries=0, picked=0;
+var $=function(id){return document.getElementById(id)};
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["home","play","end"].forEach(function(s){$(s).classList.toggle("on",s===id)})}
+
+var ac=null;
+function tone(f,d,t){try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  var o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+  o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);
+}catch(e){}}
+var CHEER=["Hore! Selamat!","Yeay! Hebat!","Hore! Kamu pintar!","Selamat! Benar sekali!"];
+function good(){tone(660,.15);setTimeout(function(){tone(880,.25)},130);
+  var c=CHEER[rnd(0,CHEER.length-1)];$("msg").textContent=c+" 🎉";
+  setTimeout(function(){speak(c,1.4)},350)}
+function bad(){tone(220,.3,"triangle")}
+function speak(t,pitch){try{
+  if(!window.speechSynthesis)return;speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(t);u.lang="id-ID";u.rate=.9;u.pitch=pitch||1;speechSynthesis.speak(u);
+}catch(e){}}
+
+function confetti(){
+  var em=["🎉","⭐","🌟","🎈","✨"];
+  for(var i=0;i<18;i++){(function(i){setTimeout(function(){
+    var c=document.createElement("span");c.className="confetti";c.textContent=em[i%em.length];
+    c.style.left=rnd(2,92)+"%";document.body.appendChild(c);
+    setTimeout(function(){c.remove()},2300);},i*60)})(i)}
+}
+
+function start(lv){max=lv;idx=0;score=0;show("play");next()}
+
+function next(){
+  if(idx>=TOTAL){return finish()}
+  locked=false;wrongTries=0;picked=0;$("msg").textContent="";
+  $("prog").textContent=(idx+1)+" / "+TOTAL;
+  $("score").textContent="⭐ "+score;
+  $("fill").style.width=(idx/TOTAL*100)+"%";
+  // pola: ganjil = hitung, genap = pilih (jenis soal selang-seling, agak acak)
+  var mode=(idx%2===0)?"count":"pick";
+  if(Math.random()<.2)mode=(mode==="count")?"pick":"count";
+  var a=shuffle(ANIMALS.slice())[0];
+  mode==="count"?buildCount(a):buildPick(a);
+  speak($("qtext").textContent);
+}
+
+function buildCount(a){
+  var n=rnd(1,max);
+  cur={mode:"count",ans:n};
+  $("qtext").textContent="Ada berapa "+a.n+"?";
+  var f=$("field");f.innerHTML="";
+  for(var i=0;i<n;i++){var s=document.createElement("span");s.className="an static";s.textContent=a.e;f.appendChild(s)}
+  var set=[n];
+  while(set.length<4&&set.length<max){var x=rnd(1,max);if(set.indexOf(x)<0)set.push(x)}
+  var o=$("opts");o.innerHTML="";o.style.display="grid";
+  shuffle(set).forEach(function(v){
+    var b=document.createElement("button");b.className="opt";b.textContent=v;
+    b.setAttribute("aria-label",WORDS[v]);
+    b.onclick=function(){answer(b,v)};o.appendChild(b);
+  });
+}
+
+function buildPick(a){
+  var n=rnd(1,Math.min(max,6));
+  var extra=rnd(1,2), total=Math.min(n+extra,max+2);
+  var others=shuffle(ANIMALS.filter(function(x){return x.e!==a.e}));
+  var items=[];
+  for(var i=0;i<total;i++)items.push({e:a.e,t:true});
+  var nd=rnd(2,4);
+  for(var j=0;j<nd;j++)items.push({e:others[j%others.length].e,t:false});
+  shuffle(items);
+  cur={mode:"pick",ans:n,left:n};
+  $("qtext").textContent="Ketuk "+WORDS[n]+" "+a.n+" saja!";
+  $("opts").style.display="none";
+  var f=$("field");f.innerHTML="";
+  items.forEach(function(it){
+    var b=document.createElement("button");b.className="an";b.textContent=it.e;
+    b.setAttribute("aria-label",it.e);
+    b.onclick=function(){tap(b,it)};f.appendChild(b);
+  });
+}
+
+function tap(b,it){
+  if(locked||b.classList.contains("picked"))return;
+  if(!it.t){
+    bad();b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+    $("msg").textContent="Itu bukan hewan yang dicari. Coba lagi!";return;
+  }
+  picked++;b.classList.add("picked");
+  var s=document.createElement("span");s.className="n";s.textContent=picked;b.appendChild(s);
+  tone(500+picked*70,.12);
+  $("msg").textContent="Sudah "+picked+", kurang "+(cur.ans-picked)+" lagi";
+  if(picked===cur.ans){
+    locked=true;score++;$("score").textContent="⭐ "+score;
+    $("msg").textContent=PRAISE[rnd(0,PRAISE.length-1)]+" 🎉";
+    good();confetti();idx++;setTimeout(next,1600);
+  }
+}
+
+function answer(b,v){
+  if(locked)return;
+  if(v===cur.ans){
+    locked=true;b.classList.add("right");
+    if(wrongTries===0)score++;
+    $("score").textContent="⭐ "+score;
+    $("msg").textContent=PRAISE[rnd(0,PRAISE.length-1)]+" 🎉";
+    good();confetti();idx++;setTimeout(next,1600);
+  }else{
+    wrongTries++;bad();b.classList.add("wrong");b.disabled=true;
+    $("msg").textContent=TRY[rnd(0,TRY.length-1)];
+    var f=$("field");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");
+  }
+}
+
+function finish(){
+  $("fill").style.width="100%";
+  var st=score>=9?3:score>=6?2:1;
+  $("endStars").textContent="⭐".repeat(st)+"☆".repeat(3-st);
+  $("endTitle").textContent=st===3?"Luar biasa!":st===2?"Bagus sekali!":"Terus berlatih ya!";
+  $("endText").textContent="Kamu benar "+score+" dari "+TOTAL+" soal.";
+  show("end");confetti();tone(660,.15);setTimeout(function(){tone(880,.25)},130);
+  speak($("endTitle").textContent+" Kamu benar "+score+" dari "+TOTAL+" soal.");
+}
+
+document.querySelectorAll("[data-lv]").forEach(function(b){
+  b.onclick=function(){start(parseInt(b.getAttribute("data-lv"),10))};
+});
+$("say").onclick=function(){speak($("qtext").textContent)};
+$("back").onclick=function(){try{speechSynthesis.cancel()}catch(e){}show("home")};
+$("again").onclick=function(){start(max)};
+$("menu").onclick=function(){show("home")};
+</script>
+</body>
+</html>
